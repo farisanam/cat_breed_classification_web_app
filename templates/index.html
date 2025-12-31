@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klasifikasi Ras Kucing</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .container {
+            max-width: 700px;
+            margin-top: 50px;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0px 0px 15px rgba(0,0,0,0.1);
+        }
+        .drop-zone {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            font-size: 18px;
+            color: #aaa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .drop-zone.dragover {
+            background-color: #f0f8ff;
+            border-color: #007bff;
+            color: #007bff;
+        }
+        .preview-img {
+            max-width: 100%;
+            height: auto;
+            margin-top: 15px;
+            border-radius: 10px;
+        }
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 18px;
+        }
+        .btn-upload {
+            background-color: #ff9800;
+            color: white;
+        }
+        .btn-upload:hover {
+            background-color: #e68900;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2 class="text-center mb-4">📷 Klasifikasi Ras Kucing</h2>
+    
+    <form id="uploadForm" method="POST" enctype="multipart/form-data" class="text-center">
+        <div class="drop-zone" id="dropZone">
+            📂 Seret & Lepaskan Gambar di sini atau Klik untuk Memilih
+        </div>
+        <input type="file" name="file" id="fileInput" accept="image/*" class="d-none" required>
+        <button type="submit" class="btn btn-upload mt-3">Unggah & Prediksi</button>
+    </form>
+
+    <div id="previewContainer" class="text-center d-none">
+        <h5 class="mt-4">📌 Gambar yang diunggah:</h5>
+        <img id="previewImg" class="preview-img" alt="Preview">
+    </div>
+
+    {% if prediction %}
+        <div class="result-box {% if prediction == 'Bukan Kucing' %}bg-danger text-white{% else %}bg-success text-white{% endif %}">
+            <strong>Hasil Prediksi:</strong> {{ prediction }}
+            {% if confidence %}
+                <br><strong>Tingkat Keyakinan:</strong> {{ confidence }}%
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const previewContainer = document.getElementById('previewContainer');
+    const previewImg = document.getElementById('previewImg');
+
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files.length) {
+            updatePreview(fileInput.files[0]);
+        }
+    });
+
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+
+        if (e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
+            updatePreview(fileInput.files[0]);
+        }
+    });
+
+    function updatePreview(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+            previewImg.src = reader.result;
+            previewContainer.classList.remove('d-none');
+        };
+        reader.readAsDataURL(file);
+    }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
